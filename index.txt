@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة مساحة الأرض بالفدان والقيراط والدونم والمتر المربع</title>
+<meta name="description" content="احسب مساحة الأرض بالمتر المربع والفدان والقيراط والسهم والدونم، للأرض المنتظمة وغير المنتظمة، مع رسم للأرض وتحويل بين الوحدات. مجانًا.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f4a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="حاسبة مساحة الأرض بالفدان والقيراط والدونم والمتر المربع">
+<meta property="og:description" content="احسب مساحة أي قطعة أرض حتى لو كانت غير منتظمة، واعرف النتيجة بالفدان والقيراط والسهم والدونم والهكتار.">
+<style>
+:root{
+  --green:#1f6f4a;--green-dark:#16523a;--green-soft:#e8f3ed;
+  --ink:#1d2621;--muted:#5d6b63;--line:#d9e2dc;--bg:#f6f8f6;--card:#fff;
+  --err:#b3261e;--err-soft:#fdecea;--radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro",Arial,sans-serif;
+  font-size:17px;line-height:1.75}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{background:var(--green);color:#fff;padding:22px 0 26px}
+header h1{margin:0 0 6px;font-size:1.6rem;line-height:1.4}
+header p{margin:0;opacity:.95;font-size:1rem}
+main{margin-top:-14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tab{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:10px;padding:10px 6px;font:inherit;font-size:.92rem;line-height:1.35;cursor:pointer;min-height:52px}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.panel{display:none}
+.panel.active{display:block}
+.help{color:var(--muted);font-size:.95rem;margin:0 0 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+label{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;font-size:1.05rem;padding:11px 12px;border:1px solid #b9c6bf;
+  border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #9fd1b6;border-color:var(--green)}
+input{direction:ltr;text-align:right}
+.unitbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.unitbar label{margin:0}
+.unitbar select{width:auto;min-width:160px}
+.btn{appearance:none;border:0;background:var(--green);color:#fff;font:inherit;font-weight:700;
+  font-size:1.05rem;padding:12px 18px;border-radius:10px;cursor:pointer;width:100%}
+.btn:active{background:var(--green-dark)}
+.btn.light{background:var(--green-soft);color:var(--green-dark);font-weight:600;width:auto;padding:9px 14px;font-size:.95rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pt{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.pt span{font-weight:700;color:var(--green-dark);min-width:26px;text-align:center}
+.error{display:none;background:var(--err-soft);color:var(--err);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:.97rem}
+.error.show{display:block}
+#result{display:none}
+#result.show{display:block}
+.big{font-size:1.9rem;font-weight:800;color:var(--green-dark);line-height:1.3;margin:2px 0 4px;direction:rtl}
+.big small{font-size:1rem;font-weight:600;color:var(--muted)}
+.egypt{background:var(--green-soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:#f1f5f2;font-weight:700}
+td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.note{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.shape{margin:12px 0 4px;text-align:center}
+.shape svg{width:100%;max-width:420px;height:auto;background:#fbfdfb;border:1px dashed var(--line);border-radius:10px}
+.parts{font-size:.95rem;color:var(--muted);margin:6px 0 0}
+article h2{font-size:1.3rem;margin:4px 0 10px;color:var(--green-dark);line-height:1.5}
+article h3{font-size:1.08rem;margin:16px 0 6px}
+article p,article li{font-size:1rem}
+article ol,article ul{padding-inline-start:22px;margin:6px 0 10px}
+.formula{overflow-x:auto;direction:ltr;text-align:center;background:#f1f5f2;border-radius:10px;padding:8px;font-family:Consolas,Menlo,monospace;font-size:.98rem;margin:8px 0}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details:last-of-type{border-bottom:0}
+summary{cursor:pointer;font-weight:700;list-style-position:inside}
+details p{margin:8px 0 2px}
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:10px 0 30px}
+@media (max-width:420px){
+  body{font-size:16px}
+  header h1{font-size:1.35rem}
+  .tab{font-size:.85rem;padding:8px 4px}
+  .big{font-size:1.6rem}
+  th,td{padding:8px 5px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"حاسبة مساحة الأرض",
+  "applicationCategory":"UtilitiesApplication",
+  "operatingSystem":"Any",
+  "inLanguage":"ar",
+  "description":"حساب مساحة الأرض بالمتر المربع والفدان والقيراط والسهم والدونم والهكتار، للأرض المنتظمة وغير المنتظمة.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"الفدان كم متر مربع؟","acceptedAnswer":{"@type":"Answer","text":"الفدان المصري يساوي 4200.83 متر مربع تقريبًا، وهو 24 قيراطًا. وكثير من الناس يقرّبونه إلى 4200 متر مربع."}},
+    {"@type":"Question","name":"القيراط كم متر مربع؟","acceptedAnswer":{"@type":"Answer","text":"القيراط يساوي 175.03 متر مربع تقريبًا، وهو جزء من 24 جزءًا من الفدان، ويتكون من 24 سهمًا."}},
+    {"@type":"Question","name":"السهم كم متر مربع؟","acceptedAnswer":{"@type":"Answer","text":"السهم يساوي 7.29 متر مربع تقريبًا، والقيراط فيه 24 سهمًا، والفدان فيه 576 سهمًا."}},
+    {"@type":"Question","name":"الدونم كم متر مربع؟","acceptedAnswer":{"@type":"Answer","text":"الدونم المتري المستخدم في الأردن وفلسطين وسوريا وتركيا والإمارات يساوي 1000 متر مربع. أما في العراق فيُستخدم الدونم بمعنى 2500 متر مربع في التعامل اليومي، لذلك تعرض الحاسبة الاثنين."}},
+    {"@type":"Question","name":"كيف أحسب مساحة أرض غير منتظمة لها أربعة أضلاع؟","acceptedAnswer":{"@type":"Answer","text":"قس الأضلاع الأربعة وقس قطرًا واحدًا بين ركنين متقابلين. القطر يقسم الأرض إلى مثلثين، فتحسب مساحة كل مثلث بقانون هيرون من أضلاعه الثلاثة، ثم تجمع المساحتين."}},
+    {"@type":"Question","name":"الهكتار كم دونم؟","acceptedAnswer":{"@type":"Answer","text":"الهكتار يساوي 10000 متر مربع، أي 10 دونمات متري، أو 4 دونمات عراقية، أو 2.38 فدان تقريبًا."}},
+    {"@type":"Question","name":"هل نتيجة الحاسبة رسمية؟","acceptedAnswer":{"@type":"Answer","text":"لا، النتيجة دقيقة حسابيًا بقدر دقة القياسات التي تدخلها، لكنها ليست مستندًا رسميًا. للبيع أو التسجيل أو تقسيم الميراث اعتمد على مساح معتمد."}}
+  ]
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>حاسبة مساحة الأرض</h1>
+    <p>احسب مساحة أي قطعة أرض بالمتر المربع والفدان والقيراط والسهم والدونم والهكتار، حتى لو كانت الأرض غير منتظمة.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><div class="card" style="color:#b3261e">الحاسبة تحتاج إلى تشغيل جافا سكريبت. افتح هذه الصفحة في متصفح مثل كروم.</div></noscript>
+  <section class="card" aria-label="الحاسبة">
+    <div class="tabs" role="tablist" aria-label="شكل الأرض">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-rect" id="t-rect" data-p="rect">مستطيل أو مربع</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-tri" id="t-tri" data-p="tri">مثلث</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-quad" id="t-quad" data-p="quad">غير منتظمة (4 أضلاع)</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-trap" id="t-trap" data-p="trap">شبه منحرف</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-poly" id="t-poly" data-p="poly">بالإحداثيات</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-conv" id="t-conv" data-p="conv">تحويل الوحدات</button>
+    </div>
+
+    <div class="unitbar" id="lenbar">
+      <label for="lenunit">وحدة قياس الأطوال:</label>
+      <select id="lenunit">
+        <option value="m">متر</option>
+        <option value="ft">قدم</option>
+        <option value="yd">ياردة</option>
+        <option value="qasaba">قصبة (3.55 متر)</option>
+      </select>
+    </div>
+
+    <!-- مستطيل -->
+    <div class="panel active" id="p-rect" role="tabpanel" aria-labelledby="t-rect">
+      <p class="help">أدخل طول الأرض وعرضها. يصلح هذا للأرض التي أركانها قائمة (زوايا 90 درجة).</p>
+      <div class="row">
+        <div class="field"><label for="r-l">الطول</label><input id="r-l" inputmode="decimal" autocomplete="off" placeholder="مثال: 30"></div>
+        <div class="field"><label for="r-w">العرض</label><input id="r-w" inputmode="decimal" autocomplete="off" placeholder="مثال: 20"></div>
+      </div>
+      <button class="btn" data-calc="rect">احسب المساحة</button>
+      <p class="error" id="e-rect" role="alert"></p>
+    </div>
+
+    <!-- مثلث -->
+    <div class="panel" id="p-tri" role="tabpanel" aria-labelledby="t-tri">
+      <p class="help">أدخل أطوال الأضلاع الثلاثة، وتُحسب المساحة بقانون هيرون دون الحاجة إلى الارتفاع أو الزوايا.</p>
+      <div class="field"><label for="t-a">الضلع الأول (أ ب)</label><input id="t-a" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="t-b">الضلع الثاني (ب ج)</label><input id="t-b" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="t-c">الضلع الثالث (ج أ)</label><input id="t-c" inputmode="decimal" autocomplete="off"></div>
+      <button class="btn" data-calc="tri">احسب المساحة</button>
+      <p class="error" id="e-tri" role="alert"></p>
+    </div>
+
+    <!-- رباعي غير منتظم -->
+    <div class="panel" id="p-quad" role="tabpanel" aria-labelledby="t-quad">
+      <p class="help">سمِّ أركان الأرض أ، ب، ج، د بالترتيب وأنت تدور حولها. قس الأضلاع الأربعة، ثم قس القطر من الركن (أ) إلى الركن المقابل (ج) من داخل الأرض. القطر يقسم الأرض إلى مثلثين فتُحسب المساحة بدقة.</p>
+      <div class="row">
+        <div class="field"><label for="q-ab">الضلع أ ب</label><input id="q-ab" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="q-bc">الضلع ب ج</label><input id="q-bc" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="q-cd">الضلع ج د</label><input id="q-cd" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="q-da">الضلع د أ</label><input id="q-da" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="q-ac">القطر أ ج</label><input id="q-ac" inputmode="decimal" autocomplete="off"></div>
+      <button class="btn" data-calc="quad">احسب المساحة</button>
+      <p class="error" id="e-quad" role="alert"></p>
+    </div>
+
+    <!-- شبه منحرف -->
+    <div class="panel" id="p-trap" role="tabpanel" aria-labelledby="t-trap">
+      <p class="help">إذا كان في الأرض ضلعان متوازيان، أدخلهما مع الارتفاع، وهو المسافة العمودية بينهما.</p>
+      <div class="row">
+        <div class="field"><label for="z-a">القاعدة الأولى</label><input id="z-a" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="z-b">القاعدة الثانية</label><input id="z-b" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="z-h">الارتفاع (المسافة العمودية)</label><input id="z-h" inputmode="decimal" autocomplete="off"></div>
+      <button class="btn" data-calc="trap">احسب المساحة</button>
+      <p class="error" id="e-trap" role="alert"></p>
+    </div>
+
+    <!-- إحداثيات -->
+    <div class="panel" id="p-poly" role="tabpanel" aria-labelledby="t-poly">
+      <p class="help">لأرض بأي عدد من الأضلاع: أدخل إحداثيات الأركان (س، ص) بالترتيب حول الأرض، كما في مخطط المساحة. يجب أن تكون الإحداثيات بوحدة الطول المختارة أعلاه، وليست درجات خط الطول والعرض.</p>
+      <div id="pts"></div>
+      <div class="btns">
+        <button class="btn light" type="button" id="addpt">+ إضافة ركن</button>
+        <button class="btn light" type="button" id="delpt">− حذف آخر ركن</button>
+      </div>
+      <button class="btn" data-calc="poly">احسب المساحة</button>
+      <p class="error" id="e-poly" role="alert"></p>
+    </div>
+
+    <!-- تحويل -->
+    <div class="panel" id="p-conv" role="tabpanel" aria-labelledby="t-conv">
+      <p class="help">اكتب مساحة معروفة واختر وحدتها، لتظهر بكل الوحدات الأخرى.</p>
+      <div class="row">
+        <div class="field"><label for="c-v">المساحة</label><input id="c-v" inputmode="decimal" autocomplete="off" placeholder="مثال: 1"></div>
+        <div class="field"><label for="c-u">الوحدة</label>
+          <select id="c-u">
+            <option value="feddan">فدان</option>
+            <option value="qirat">قيراط</option>
+            <option value="sahm">سهم</option>
+            <option value="m2">متر مربع</option>
+            <option value="dunam">دونم (1000 م²)</option>
+            <option value="dunamIQ">دونم عراقي (2500 م²)</option>
+            <option value="ha">هكتار</option>
+            <option value="acre">إيكر</option>
+            <option value="ft2">قدم مربع</option>
+            <option value="km2">كيلومتر مربع</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" data-calc="conv">حوّل</button>
+      <p class="error" id="e-conv" role="alert"></p>
+    </div>
+  </section>
+
+  <section class="card" id="result" aria-live="polite">
+    <div style="font-weight:700">النتيجة: المساحة</div>
+    <div class="big" id="r-m2"></div>
+    <div class="egypt" id="r-egy"></div>
+    <p class="parts" id="r-parts"></p>
+    <div class="shape" id="r-shape"></div>
+    <table>
+      <thead><tr><th>الوحدة</th><th>المساحة</th></tr></thead>
+      <tbody id="r-table"></tbody>
+    </table>
+    <div class="btns" style="margin-top:12px"><button class="btn light" type="button" id="copy">نسخ النتيجة</button></div>
+    <p class="note">النتيجة دقيقة بقدر دقة القياسات التي أدخلتها. للبيع أو التسجيل الرسمي أو تقسيم الميراث اعتمد على مساح معتمد.</p>
+  </section>
+
+  <article class="card">
+    <h2>كيف تستخدم حاسبة مساحة الأرض</h2>
+    <ol>
+      <li>اختر شكل الأرض: مستطيل، أو مثلث، أو أرض غير منتظمة بأربعة أضلاع، أو شبه منحرف، أو أدخل إحداثيات الأركان.</li>
+      <li>اختر وحدة قياس الأطوال التي قست بها: المتر أو القدم أو الياردة أو القصبة.</li>
+      <li>أدخل القياسات واضغط «احسب المساحة».</li>
+      <li>ستظهر المساحة بالمتر المربع، وبالفدان والقيراط والسهم معًا، وبالدونم والهكتار والإيكر والقدم المربع، مع رسم تقريبي لشكل الأرض لتتأكد أن القياسات صحيحة.</li>
+    </ol>
+
+    <h2>طريقة حساب مساحة أرض غير منتظمة</h2>
+    <p>أغلب قطع الأرض ليست مستطيلة تمامًا، فأضلاعها مختلفة وزواياها ليست قائمة. الطريقة الصحيحة هي تقسيم الأرض إلى مثلثات، لأن مساحة المثلث تُعرف من أضلاعه الثلاثة فقط.</p>
+    <p>في الأرض ذات الأضلاع الأربعة يكفي قياس قطر واحد بين ركنين متقابلين، فيقسمها إلى مثلثين. ثم تُحسب مساحة كل مثلث بقانون هيرون:</p>
+    <div class="formula">S = √( s(s − a)(s − b)(s − c) )<br>s = (a + b + c) ÷ 2</div>
+    <p>حيث a و b و c أضلاع المثلث، و s نصف محيطه. وبعد ذلك تُجمع مساحة المثلثين.</p>
+    <h3>لماذا لا نكتفي بمتوسط الأضلاع؟</h3>
+    <p>يستخدم بعض الناس طريقة سريعة: متوسط الضلعين المتقابلين مضروبًا في متوسط الضلعين الآخرين. هذه الطريقة صحيحة فقط إذا كانت الزوايا قائمة، وفي غير ذلك تعطي مساحة أكبر من الحقيقية، وقد يكون الفرق كبيرًا عند البيع والشراء. لهذا تطلب الحاسبة القطر.</p>
+    <h3>مثال محلول</h3>
+    <p>أرض أضلاعها: أ ب = 60 م، ب ج = 30 م، ج د = 45 م، د أ = 35 م، والقطر أ ج = 55 م.</p>
+    <ul>
+      <li>المثلث (أ ب ج) أضلاعه 60 و30 و55، ومساحته 820.99 م² تقريبًا.</li>
+      <li>المثلث (أ ج د) أضلاعه 55 و45 و35، ومساحته 785.49 م² تقريبًا.</li>
+      <li>المساحة الكلية 1606.48 م²، أي 9 قراريط و4.27 سهم تقريبًا، أو 1.61 دونم.</li>
+    </ul>
+    <p>ولو استخدمنا متوسط الأضلاع لكانت النتيجة 1706.25 م²، أي بزيادة نحو 100 م² عن المساحة الحقيقية.</p>
+
+    <h2>وحدات مساحة الأرض في الدول العربية</h2>
+    <table>
+      <thead><tr><th>الوحدة</th><th>تساوي</th><th>أين تُستخدم</th></tr></thead>
+      <tbody>
+        <tr><td>الفدان</td><td>4200.83 م² تقريبًا = 24 قيراطًا</td><td>مصر والسودان</td></tr>
+        <tr><td>القيراط</td><td>175.03 م² تقريبًا = 24 سهمًا</td><td>مصر</td></tr>
+        <tr><td>السهم</td><td>7.29 م² تقريبًا</td><td>مصر</td></tr>
+        <tr><td>الدونم</td><td>1000 م²</td><td>الأردن وفلسطين وسوريا وتركيا والإمارات</td></tr>
+        <tr><td>الدونم العراقي</td><td>2500 م²</td><td>العراق</td></tr>
+        <tr><td>الهكتار</td><td>10000 م² = 10 دونمات</td><td>في كل العالم</td></tr>
+        <tr><td>الإيكر</td><td>4046.86 م²</td><td>أمريكا وبريطانيا</td></tr>
+      </tbody>
+    </table>
+    <p class="note">قيمة الفدان مبنية على القصبة المصرية وطولها 3.55 متر، فالفدان 333.33 قصبة مربعة. وبعض المصادر تقرّب الفدان إلى 4200 م² والقيراط إلى 175 م².</p>
+  </article>
+
+  <section class="card">
+    <h2 style="font-size:1.3rem;margin:4px 0 6px;color:var(--green-dark)">أسئلة شائعة</h2>
+    <details><summary>الفدان كم متر مربع؟</summary><p>الفدان المصري يساوي 4200.83 متر مربع تقريبًا، وهو 24 قيراطًا. وكثير من الناس يقرّبونه إلى 4200 متر مربع.</p></details>
+    <details><summary>القيراط كم متر مربع؟</summary><p>القيراط يساوي 175.03 متر مربع تقريبًا، وهو جزء من 24 جزءًا من الفدان، ويتكون من 24 سهمًا.</p></details>
+    <details><summary>السهم كم متر مربع؟</summary><p>السهم يساوي 7.29 متر مربع تقريبًا، والقيراط فيه 24 سهمًا، والفدان فيه 576 سهمًا.</p></details>
+    <details><summary>الدونم كم متر مربع؟</summary><p>الدونم المتري المستخدم في الأردن وفلسطين وسوريا وتركيا والإمارات يساوي 1000 متر مربع. أما في العراق فيُستخدم الدونم بمعنى 2500 متر مربع في التعامل اليومي، لذلك تعرض الحاسبة الاثنين.</p></details>
+    <details><summary>كيف أحسب مساحة أرض غير منتظمة لها أربعة أضلاع؟</summary><p>قس الأضلاع الأربعة وقس قطرًا واحدًا بين ركنين متقابلين. القطر يقسم الأرض إلى مثلثين، فتحسب مساحة كل مثلث بقانون هيرون من أضلاعه الثلاثة، ثم تجمع المساحتين.</p></details>
+    <details><summary>الهكتار كم دونم؟</summary><p>الهكتار يساوي 10000 متر مربع، أي 10 دونمات متري، أو 4 دونمات عراقية، أو 2.38 فدان تقريبًا.</p></details>
+    <details><summary>هل نتيجة الحاسبة رسمية؟</summary><p>لا، النتيجة دقيقة حسابيًا بقدر دقة القياسات التي تدخلها، لكنها ليست مستندًا رسميًا. للبيع أو التسجيل أو تقسيم الميراث اعتمد على مساح معتمد.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">تعمل الحاسبة داخل جهازك فقط، ولا تُرسل القياسات التي تدخلها إلى أي مكان.</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  // معاملات التحويل إلى المتر المربع
+  var FEDDAN = 12.6025 * 1000 / 3; // 333 1/3 قصبة مربعة، القصبة 3.55 م => 4200.8333 م²
+  var AREA = {
+    m2:1, feddan:FEDDAN, qirat:FEDDAN/24, sahm:FEDDAN/576,
+    dunam:1000, dunamIQ:2500, ha:10000, acre:4046.8564224, ft2:0.09290304, km2:1e6
+  };
+  var AREA_NAMES = [
+    ["m2","متر مربع"],["feddan","فدان"],["qirat","قيراط"],["sahm","سهم"],
+    ["dunam","دونم (1000 م²)"],["dunamIQ","دونم عراقي (2500 م²)"],["ha","هكتار"],
+    ["acre","إيكر"],["ft2","قدم مربع"],["km2","كيلومتر مربع"]
+  ];
+  var LEN = { m:1, ft:0.3048, yd:0.9144, qasaba:3.55 };
+  var LEN_NAMES = { m:"م", ft:"قدم", yd:"ياردة", qasaba:"قصبة" };
+
+  function $(id){ return document.getElementById(id); }
+
+  // يقبل الأرقام العربية والفارسية والفاصلة العربية
+  function parseNum(s){
+    if (s == null) return NaN;
+    s = String(s).trim()
+      .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[٫,،]/g, ".")
+      .replace(/[٬\s]/g, "");
+    if (s === "" || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
+  function fmt(x){
+    var ax = Math.abs(x);
+    if (ax === 0) return "0";
+    if (ax >= 1000) return x.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    if (ax >= 1) return x.toLocaleString("en-US", { maximumFractionDigits: 3 });
+    // للأرقام الصغيرة نعرض 4 أرقام معنوية حتى لا تضيع الدقة
+    return x.toLocaleString("en-US", { maximumSignificantDigits: 4 });
+  }
+
+  function lenFactor(){ return LEN[$("lenunit").value]; }
+
+  function readPositive(ids, errEl){
+    var out = [];
+    for (var i = 0; i < ids.length; i++){
+      var v = parseNum($(ids[i]).value);
+      if (!(v > 0) || !isFinite(v)){
+        showErr(errEl, "أدخل رقمًا أكبر من صفر في كل الخانات.");
+        $(ids[i]).focus();
+        return null;
+      }
+      out.push(v);
+    }
+    return out;
+  }
+
+  function showErr(id, msg){ var e = $(id); e.textContent = msg; e.classList.add("show"); hideResult(); }
+  function clearErr(id){ var e = $(id); e.textContent = ""; e.classList.remove("show"); }
+  function hideResult(){ $("result").classList.remove("show"); }
+
+  // قانون هيرون بالصيغة المستقرة رقميًا. يعيد null إن لم يكن المثلث ممكنًا
+  function heron(a, b, c){
+    var s = [a, b, c].sort(function(x, y){ return y - x; });
+    var A = s[0], B = s[1], C = s[2];
+    var tol = 1e-9 * (A + B + C);
+    if (B + C <= A + tol) return null;
+    var p = (A + (B + C)) * (C - (A - B)) * (C + (A - B)) * (A + (B - C));
+    if (p <= 0) return null;
+    return 0.25 * Math.sqrt(p);
+  }
+
+  // تقسيم إلى فدان وقيراط وسهم
+  function egyptParts(m2){
+    var totalSahm = Math.round(m2 / AREA.sahm * 100) / 100;
+    var f = Math.floor(totalSahm / 576 + 1e-9);
+    var rem = Math.round((totalSahm - f * 576) * 100) / 100;
+    var q = Math.floor(rem / 24 + 1e-9);
+    var s = Math.round((rem - q * 24) * 100) / 100;
+    if (s >= 24){ s -= 24; q += 1; }
+    if (q >= 24){ q -= 24; f += 1; }
+    return { f: f, q: q, s: s };
+  }
+  // صياغة العدد مع المعدود حسب قواعد العربية
+  // forms: [مفرد, مثنى, جمع (3-10), تمييز منصوب (11-99)]
+  function countWord(n, forms){
+    if (n !== Math.floor(n)) return fmt(n) + " " + forms[0];
+    if (n === 1) return forms[0] + " واحد";
+    if (n === 2) return forms[1];
+    var r = n % 100;
+    if (r >= 3 && r <= 10) return fmtInt(n) + " " + forms[2];
+    if (r >= 11) return fmtInt(n) + " " + forms[3];
+    return fmtInt(n) + " " + forms[0];
+  }
+  var W_FED = ["فدان", "فدانان", "أفدنة", "فدانًا"];
+  var W_QIR = ["قيراط", "قيراطان", "قراريط", "قيراطًا"];
+  var W_SAHM = ["سهم", "سهمان", "أسهم", "سهمًا"];
+  function egyptText(m2){
+    var p = egyptParts(m2), parts = [];
+    if (p.f) parts.push(countWord(p.f, W_FED));
+    if (p.q) parts.push(countWord(p.q, W_QIR));
+    if (p.s || parts.length === 0) parts.push(countWord(p.s, W_SAHM));
+    return "بالنظام المصري: " + parts.join(" و");
+  }
+  function fmtInt(n){ return n.toLocaleString("en-US"); }
+
+  // ---------- الرسم ----------
+  function drawShape(points, opts){
+    opts = opts || {};
+    if (!points || points.length < 3) return "";
+    var W = 400, H = 260, pad = 34;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    points.forEach(function(p){
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    });
+    var w = maxX - minX || 1, h = maxY - minY || 1;
+    var k = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    var ox = (W - w * k) / 2, oy = (H - h * k) / 2;
+    function tx(p){ return [ox + (p[0] - minX) * k, H - (oy + (p[1] - minY) * k)]; }
+    var sp = points.map(tx);
+    var cx = 0, cy = 0;
+    sp.forEach(function(p){ cx += p[0]; cy += p[1]; });
+    cx /= sp.length; cy /= sp.length;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم تقريبي لشكل الأرض">';
+    svg += '<polygon points="' + sp.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") +
+           '" fill="#d6ecdf" stroke="#1f6f4a" stroke-width="2.5" stroke-linejoin="round"/>';
+    if (opts.diag){
+      var d1 = sp[opts.diag[0]], d2 = sp[opts.diag[1]];
+      svg += '<line x1="' + d1[0].toFixed(1) + '" y1="' + d1[1].toFixed(1) + '" x2="' + d2[0].toFixed(1) + '" y2="' + d2[1].toFixed(1) +
+             '" stroke="#b5651d" stroke-width="2" stroke-dasharray="6 5"/>';
+    }
+    var labels = opts.labels || [];
+    sp.forEach(function(p, i){
+      var dx = p[0] - cx, dy = p[1] - cy, L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var lx = p[0] + dx / L * 16, ly = p[1] + dy / L * 16 + 6;
+      svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#1f6f4a"/>';
+      if (labels[i]) svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="17" font-weight="700" fill="#16523a" text-anchor="middle">' + labels[i] + '</text>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ---------- النتيجة ----------
+  var lastText = "";
+  function showResult(m2, shapeSvg, partsText){
+    if (!(m2 > 0) || !isFinite(m2)) return;
+    $("r-m2").innerHTML = '<bdi>' + fmt(m2) + '</bdi> <small>متر مربع</small>';
+    $("r-egy").textContent = egyptText(m2);
+    $("r-parts").textContent = partsText || "";
+    $("r-shape").innerHTML = shapeSvg || "";
+    var rows = "", lines = ["المساحة:"];
+    AREA_NAMES.forEach(function(u){
+      var v = m2 / AREA[u[0]];
+      rows += "<tr><td>" + u[1] + '</td><td class="num">' + fmt(v) + "</td></tr>";
+      lines.push(u[1] + ": " + fmt(v));
+    });
+    lines.push(egyptText(m2));
+    $("r-table").innerHTML = rows;
+    lastText = lines.join("\n");
+    var r = $("result");
+    r.classList.add("show");
+    var top = r.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.5 || top < 0){
+      try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { r.scrollIntoView(); }
+    }
+  }
+
+  // ---------- الحسابات ----------
+  var calc = {
+    rect: function(){
+      clearErr("e-rect");
+      var v = readPositive(["r-l", "r-w"], "e-rect"); if (!v) return;
+      var f = lenFactor(), L = v[0] * f, W = v[1] * f;
+      showResult(L * W, drawShape([[0,0],[L,0],[L,W],[0,W]], { labels:["أ","ب","ج","د"] }));
+    },
+    tri: function(){
+      clearErr("e-tri");
+      var v = readPositive(["t-a", "t-b", "t-c"], "e-tri"); if (!v) return;
+      var f = lenFactor(), ab = v[0] * f, bc = v[1] * f, ca = v[2] * f;
+      var S = heron(ab, bc, ca);
+      if (S === null){ showErr("e-tri", "هذه الأطوال لا تكوّن مثلثًا: يجب أن يكون مجموع أي ضلعين أكبر من الضلع الثالث. راجع القياسات."); return; }
+      // أ=(0,0) ب=(ab,0)
+      var x = (ca * ca - bc * bc + ab * ab) / (2 * ab), y = Math.sqrt(Math.max(0, ca * ca - x * x));
+      showResult(S, drawShape([[0,0],[ab,0],[x,y]], { labels:["أ","ب","ج"] }));
+    },
+    quad: function(){
+      clearErr("e-quad");
+      var v = readPositive(["q-ab", "q-bc", "q-cd", "q-da", "q-ac"], "e-quad"); if (!v) return;
+      var f = lenFactor(), ab = v[0]*f, bc = v[1]*f, cd = v[2]*f, da = v[3]*f, ac = v[4]*f;
+      var t1 = heron(ab, bc, ac), t2 = heron(cd, da, ac);
+      if (t1 === null && t2 === null){ showErr("e-quad", "القطر لا يتوافق مع الأضلاع: لا المثلث (أ ب ج) ولا المثلث (أ ج د) ممكن. تأكد أن القطر من الركن أ إلى الركن ج، وراجع القياسات."); return; }
+      if (t1 === null){ showErr("e-quad", "المثلث (أ ب ج) غير ممكن: يجب أن يكون القطر أقل من مجموع الضلعين أ ب و ب ج وأكبر من الفرق بينهما. راجع القياسات."); return; }
+      if (t2 === null){ showErr("e-quad", "المثلث (أ ج د) غير ممكن: يجب أن يكون القطر أقل من مجموع الضلعين ج د و د أ وأكبر من الفرق بينهما. راجع القياسات."); return; }
+      // أ=(0,0) ج=(ac,0)، ب فوق القطر، د تحته
+      var bx = (ab*ab - bc*bc + ac*ac) / (2*ac), by = Math.sqrt(Math.max(0, ab*ab - bx*bx));
+      var dx = (da*da - cd*cd + ac*ac) / (2*ac), dy = -Math.sqrt(Math.max(0, da*da - dx*dx));
+      showResult(t1 + t2,
+        drawShape([[0,0],[bx,by],[ac,0],[dx,dy]], { labels:["أ","ب","ج","د"], diag:[0,2] }),
+        "المثلث (أ ب ج): " + fmt(t1) + " م²، والمثلث (أ ج د): " + fmt(t2) + " م²");
+    },
+    trap: function(){
+      clearErr("e-trap");
+      var v = readPositive(["z-a", "z-b", "z-h"], "e-trap"); if (!v) return;
+      var f = lenFactor(), a = v[0]*f, b = v[1]*f, h = v[2]*f;
+      var off = (a - b) / 2;
+      showResult((a + b) / 2 * h, drawShape([[0,0],[a,0],[a - off,h],[off,h]], { labels:["أ","ب","ج","د"] }));
+    },
+    poly: function(){
+      clearErr("e-poly");
+      var rows = document.querySelectorAll("#pts .pt"), pts = [], f = lenFactor();
+      for (var i = 0; i < rows.length; i++){
+        var xs = rows[i].querySelector(".px").value, ys = rows[i].querySelector(".py").value;
+        if (String(xs).trim() === "" && String(ys).trim() === "") continue;
+        var x = parseNum(xs), y = parseNum(ys);
+        if (!isFinite(x) || !isFinite(y)){ showErr("e-poly", "الركن رقم " + (i + 1) + " ناقص أو فيه رقم غير صحيح."); return; }
+        pts.push([x * f, y * f]);
+      }
+      if (pts.length < 3){ showErr("e-poly", "أدخل ثلاثة أركان على الأقل."); return; }
+      if (selfIntersects(pts)){ showErr("e-poly", "أضلاع الشكل تتقاطع. أدخل الأركان بالترتيب وأنت تدور حول الأرض، دون القفز بين الأركان."); return; }
+      var s = 0;
+      for (var j = 0; j < pts.length; j++){
+        var p = pts[j], q = pts[(j + 1) % pts.length];
+        s += p[0] * q[1] - q[0] * p[1];
+      }
+      var A = Math.abs(s) / 2;
+      if (!(A > 0)){ showErr("e-poly", "الأركان على خط واحد، فلا توجد مساحة. راجع الإحداثيات."); return; }
+      var labels = pts.map(function(_, k){ return String(k + 1); });
+      showResult(A, drawShape(pts, { labels: labels }));
+    },
+    conv: function(){
+      clearErr("e-conv");
+      var v = readPositive(["c-v"], "e-conv"); if (!v) return;
+      showResult(v[0] * AREA[$("c-u").value], "");
+    }
+  };
+
+  function segCross(p1, p2, p3, p4){
+    function o(a, b, c){ var v = (b[1]-a[1])*(c[0]-b[0]) - (b[0]-a[0])*(c[1]-b[1]); return Math.abs(v) < 1e-12 ? 0 : (v > 0 ? 1 : 2); }
+    function on(a, b, c){ return Math.min(a[0],c[0]) <= b[0] && b[0] <= Math.max(a[0],c[0]) && Math.min(a[1],c[1]) <= b[1] && b[1] <= Math.max(a[1],c[1]); }
+    var o1 = o(p1,p2,p3), o2 = o(p1,p2,p4), o3 = o(p3,p4,p1), o4 = o(p3,p4,p2);
+    if (o1 !== o2 && o3 !== o4) return true;
+    if (o1 === 0 && on(p1,p3,p2)) return true;
+    if (o2 === 0 && on(p1,p4,p2)) return true;
+    if (o3 === 0 && on(p3,p1,p4)) return true;
+    if (o4 === 0 && on(p3,p2,p4)) return true;
+    return false;
+  }
+  function selfIntersects(pts){
+    var n = pts.length;
+    if (n < 4) return false;
+    for (var i = 0; i < n; i++){
+      for (var j = i + 1; j < n; j++){
+        if (j === i + 1 || (i === 0 && j === n - 1)) continue; // أضلاع متجاورة
+        if (segCross(pts[i], pts[(i+1)%n], pts[j], pts[(j+1)%n])) return true;
+      }
+    }
+    return false;
+  }
+
+  // ---------- صفوف الإحداثيات ----------
+  function addPoint(){
+    var n = document.querySelectorAll("#pts .pt").length + 1;
+    var d = document.createElement("div");
+    d.className = "pt";
+    d.innerHTML = '<span>' + n + '</span>' +
+      '<input class="px" inputmode="decimal" autocomplete="off" aria-label="س للركن ' + n + '" placeholder="س">' +
+      '<input class="py" inputmode="decimal" autocomplete="off" aria-label="ص للركن ' + n + '" placeholder="ص">';
+    $("pts").appendChild(d);
+  }
+  for (var k0 = 0; k0 < 4; k0++) addPoint();
+  $("addpt").addEventListener("click", function(){ addPoint(); var r = document.querySelectorAll("#pts .pt"); r[r.length-1].querySelector(".px").focus(); });
+  $("delpt").addEventListener("click", function(){ var r = document.querySelectorAll("#pts .pt"); if (r.length > 3) r[r.length-1].remove(); });
+
+  // ---------- التبويبات ----------
+  var current = "rect";
+  var tabs = document.querySelectorAll(".tab");
+  function selectTab(name){
+    current = name;
+    tabs.forEach(function(t){
+      var on = t.getAttribute("data-p") === name;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("active", p.id === "p-" + name); });
+    $("lenbar").style.display = name === "conv" ? "none" : "";
+    document.querySelectorAll(".error").forEach(function(e){ e.textContent = ""; e.classList.remove("show"); });
+    hideResult();
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ selectTab(t.getAttribute("data-p")); }); });
+
+  document.querySelectorAll("[data-calc]").forEach(function(b){
+    b.addEventListener("click", function(){ calc[b.getAttribute("data-calc")](); });
+  });
+  // زر الإدخال في لوحة المفاتيح يحسب مباشرة
+  document.querySelectorAll(".panel").forEach(function(p){
+    p.addEventListener("keydown", function(e){
+      if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); calc[current](); }
+    });
+  });
+  $("lenunit").addEventListener("change", function(){ if ($("result").classList.contains("show")) calc[current](); });
+
+  // ---------- النسخ ----------
+  $("copy").addEventListener("click", function(){
+    var btn = this;
+    function done(){ btn.textContent = "تم النسخ"; setTimeout(function(){ btn.textContent = "نسخ النتيجة"; }, 1800); }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(lastText).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = lastText; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      ta.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>
